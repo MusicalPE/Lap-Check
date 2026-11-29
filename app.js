@@ -1,7 +1,7 @@
 /* 실험첵! Lab-Check! — 앱 본체 */
 (function () {
   "use strict";
-  var APP_VERSION = "1.3.1";
+  var APP_VERSION = "1.3.2";
   var ASSET = window.SCI_ASSETS || { logoH: "assets/logo-horizontal.png", logoS: "assets/logo-stacked.png" };
   var D = window.SCI_DATA;
   var $app = document.getElementById("app");
@@ -318,20 +318,24 @@
     bg.querySelector("#cYes").onclick = function () { bg.remove(); cb(); };
   }
 
-  function modal(inner) {
+  function modal(inner, head) {
     var bg = document.createElement("div"); bg.className = "modal-bg";
-    bg.innerHTML = '<div class="modal">' + inner + "</div>";
+    var hd = head ? '<div class="mhead"><div>' + (head.sub ? '<div class="msub">' + esc(head.sub) + "</div>" : "") +
+      "<h3>" + esc(head.title) + "</h3>" + (head.desc ? '<div class="mdesc">' + esc(head.desc) + "</div>" : "") +
+      '</div><button class="mx" aria-label="닫기">닫기</button></div>' : "";
+    bg.innerHTML = '<div class="modal' + (head ? " lab" : "") + '">' + hd + '<div class="mbody">' + inner + "</div></div>";
+    var mx = bg.querySelector(".mx"); if (mx) mx.onclick = function () { bg.remove(); };
     bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
     document.body.appendChild(bg);
     return bg;
   }
 
   function expBody(e, showResult) {
-    var h = '<div class="sec"><h4>준비물</h4><ul>' + e.materials.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>" +
-      '<div class="sec safety"><h4>안전 주의</h4><ul>' + e.safety.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>" +
-      '<div class="sec"><h4>예측해 봐요</h4><div>' + esc(e.predict) + "</div>" +
+    var h = '<div class="sec"><h4>준비물</h4><div class="chips">' + e.materials.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</div></div>" +
+      '<div class="sec hazard"><div><h4>안전 주의</h4><ul>' + e.safety.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div></div>" +
+      '<div class="sec gold"><h4>예측해 봐요</h4><div>' + esc(e.predict) + "</div>" +
       (e.choices ? '<div class="muted" style="font-size:13px;margin-top:4px">고르기 보기: ' + e.choices.map(esc).join(" / ") + "</div>" : "") + "</div>" +
-      '<div class="sec"><h4>실험 순서</h4><ol>' + e.steps.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ol></div>";
+      '<div class="sec"><h4>실험 순서</h4><ol class="nsteps">' + e.steps.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ol></div>";
     if (showResult !== false) {
       h += '<div class="sec"><h4>실험 결과</h4><ul>' + e.results.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>";
     }
@@ -343,19 +347,19 @@
     var e = expById(id); if (!e) return;
     var p = T.pages[id] || {};
     var bg = modal(
-      '<div class="muted" style="font-size:13px">' + e.sem + "학기 " + e.unit + ". " + esc(unitName(e.grade, e.sem, e.unit)) + "</div>" +
-      "<h3>" + esc(e.title) + "</h3><div class=\"muted\">" + esc(e.goal) + "</div>" +
-      '<div class="sec card" style="padding:12px"><h4 style="margin:0 0 8px">' + esc(pubName(T.settings.publisher)) + " 교과서 쪽수</h4>" +
+
+      '<div class="sec"><h4>' + esc(pubName(T.settings.publisher)) + " 교과서 쪽수</h4>" +
       '<div class="row"><label class="field" style="flex:1"><span class="muted" style="font-size:12px">과학</span><input id="pSci" placeholder="예: 24~25" value="' + esc(p.sci || "") + '"></label>' +
       '<label class="field" style="flex:1"><span class="muted" style="font-size:12px">실험 관찰</span><input id="pObs" placeholder="예: 12" value="' + esc(p.obs || "") + '"></label>' +
       '<button class="btn" id="pSave" style="align-self:flex-end">저장</button></div>' +
       '<div class="muted" style="font-size:12px;margin-top:6px">같은 교과서를 쓰는 선생님들과 함께 쓰는 쪽수예요. 한 번 넣으면 모두에게 보여요.</div></div>' +
       expBody(e, true) +
-      '<div class="sec card" style="padding:12px"><h4 style="margin:0 0 6px">이번 수업의 예측 방식</h4><div class="row">' +
+      '<div class="sec"><h4>이번 수업의 예측 방식</h4><div class="row">' +
       '<label class="check" style="border:0;padding:4px 12px 4px 0"><input type="radio" name="pm" value="choice"' + (T.settings.predictMode !== "text" ? " checked" : "") + '><span>보기에서 고르기</span></label>' +
       '<label class="check" style="border:0;padding:4px 0"><input type="radio" name="pm" value="text"' + (T.settings.predictMode === "text" ? " checked" : "") + '><span>글로 적기</span></label></div>' +
       '<div class="muted" style="font-size:12px">반에 맞게 수업마다 바꿀 수 있어요. 기본값은 설정에서 정해요.</div></div>' +
-      '<div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn" id="close">닫기</button><button class="btn main big" id="start">이 실험으로 수업 시작</button></div>'
+      '<div class="mfoot"><button class="btn" id="close">닫기</button><button class="btn main big" id="start">이 실험으로 수업 시작</button></div>',
+      { sub: e.sem + "학기 " + e.unit + ". " + unitName(e.grade, e.sem, e.unit), title: e.title, desc: e.goal }
     );
     bg.querySelector("#close").onclick = function () { bg.remove(); };
     bg.querySelector("#pSave").onclick = function () {
@@ -384,13 +388,13 @@
       return '<option value="' + p.id + '"' + (p.id === s.publisher ? " selected" : "") + (p.ready ? "" : " disabled") + ">" + esc(p.name) + (p.ready ? "" : " (준비 중)") + "</option>";
     }).join("");
     var gopts = ""; for (var i = 2; i <= 10; i++) gopts += '<option value="' + i + '"' + (i === s.groupCount ? " selected" : "") + ">" + i + "개</option>";
-    var bg = modal("<h3>설정</h3>" +
+    var bg = modal(
       '<div class="stack sec"><label class="field"><span>학교에서 쓰는 교과서</span><select id="sPub">' + opts + "</select></label>" +
       '<label class="field"><span>학년</span><select id="sGrade"><option value="5" selected>5학년</option></select></label>' +
       '<label class="field"><span>우리 반 조 수</span><select id="sGroup">' + gopts + "</select></label>" +
       '<label class="field"><span>예측 방식 기본값</span><select id="sPred"><option value="choice"' + (s.predictMode !== "text" ? " selected" : "") + '>보기에서 고르기</option><option value="text"' + (s.predictMode === "text" ? " selected" : "") + '>글로 적기</option></select>' +
       '<span class="muted" style="font-size:12px">수업을 시작할 때 반마다 다시 고를 수 있어요.</span></label></div>' +
-      '<div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn" id="close">닫기</button><button class="btn main" id="save">저장</button></div>');
+      '<div class="mfoot"><button class="btn" id="close">닫기</button><button class="btn main" id="save">저장</button></div>', { title: "설정" });
     bg.querySelector("#close").onclick = function () { bg.remove(); };
     bg.querySelector("#save").onclick = function () {
       var pub = bg.querySelector("#sPub").value;
