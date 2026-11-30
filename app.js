@@ -1,7 +1,7 @@
 /* 실험첵! Lab-Check! — 앱 본체 */
 (function () {
   "use strict";
-  var APP_VERSION = "1.4.0";
+  var APP_VERSION = "1.5.0";
   var ASSET = window.SCI_ASSETS || { logoH: "assets/logo-horizontal.png", logoS: "assets/logo-stacked.png" };
   var D = window.SCI_DATA;
   var $app = document.getElementById("app");
@@ -249,7 +249,7 @@
       '<div class="row">' + (right || "") + "</div></header>";
   }
   function footer() {
-    return '<footer>실험첵! Lab-Check! ' + APP_VERSION + ' · 음악적체육인</footer>';
+    return '<footer>실험첵! Lab-Check! ' + APP_VERSION + ' 베타 · 음악적체육인</footer>';
   }
 
   // 첫 화면(로그인 전)
@@ -305,6 +305,28 @@
     $app.querySelectorAll(".exp").forEach(function (b) { b.onclick = function () { openExp(b.dataset.id); }; });
     document.getElementById("setBtn").onclick = openSettings;
     document.getElementById("outBtn").onclick = function () { store.signOut(); };
+  }
+
+  // 베타 안내: 로그인 뒤 한 번, "다시 보지 않기"를 누르기 전까지
+  var BETA_KEY = "sci_beta_hide_1";
+  function showBetaNotice() {
+    if (PREVIEW || lsGet(BETA_KEY, false) || document.querySelector(".modal-bg")) return;
+    var bg = modal(
+      '<div class="sec gold"><h4>지금은 베타 버전이에요</h4><div>실험첵!은 아직 시험 운영 중이에요. 수업에 써 보시면서 어색한 곳이 보이면 너그럽게 봐 주시고 알려 주세요.</div></div>' +
+      '<div class="sec"><h4>교과서 쪽수를 함께 채워 주세요</h4><div>3~6학년 실험은 다 들어 있지만 교과서 쪽수는 비어 있어요. 실험을 누르고 우리 교과서 쪽수를 넣어 주시면, 같은 교과서를 쓰는 선생님들 화면에도 바로 보여요.</div>' +
+      '<div class="muted" style="font-size:13px;margin-top:6px">한 분이 한 실험씩만 채워 주셔도 금방 모두가 편해져요.</div></div>' +
+      '<div class="sec"><h4>이런 것도 알려 주세요</h4><ul><li>교과서와 다른 실험 순서나 준비물</li><li>단원·학기가 우리 교과서와 다른 곳</li><li>쓰다가 불편했던 점</li></ul></div>' +
+      '<div class="row" style="margin-top:14px;justify-content:space-between;align-items:center">' +
+      '<label class="muted" style="font-size:14px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="betaHide"> 다시 보지 않기</label>' +
+      '<button class="btn main" id="betaOk">확인했어요</button></div>',
+      { sub: "BETA · 선생님들께 드리는 부탁", title: "함께 만들어 가는 실험첵!", desc: "쪽수 입력에 힘을 보태 주세요" });
+    var close = function () {
+      if (bg.querySelector("#betaHide").checked) lsSet(BETA_KEY, true);
+      bg.remove();
+    };
+    bg.querySelector("#betaOk").onclick = close;
+    bg.querySelector(".mx").onclick = close;
+    bg.addEventListener("click", function (e) { if (e.target === bg && bg.querySelector("#betaHide")) close(); }, true);
   }
 
   function saveSettings() {
@@ -705,7 +727,7 @@
       }).catch(function () {}).then(loadPages).then(function () {
         var last = lsGet("sci_last_session", null);
         if (first && params.get("live") && last) { first = false; return renderLive(last); }
-        first = false; renderMain();
+        first = false; renderMain(); showBetaNotice();
       });
     });
   }
