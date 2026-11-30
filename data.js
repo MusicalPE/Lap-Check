@@ -5,12 +5,12 @@ window.SCI_DATA = {
   version: "1.0.0",
   publishers: [
     { id: "iscream", name: "아이스크림미디어", ready: true },
-    { id: "mirae", name: "미래엔", ready: false },
-    { id: "visang", name: "비상교육", ready: false },
-    { id: "chunjae", name: "천재교과서", ready: false },
-    { id: "jihak", name: "지학사", ready: false },
-    { id: "kumsung", name: "금성출판사", ready: false },
-    { id: "dong-a", name: "동아출판", ready: false }
+    { id: "mirae", name: "미래엔", ready: true },
+    { id: "visang", name: "비상교육", ready: true },
+    { id: "chunjae", name: "천재교과서", ready: true },
+    { id: "jihak", name: "지학사", ready: true },
+    { id: "kumsung", name: "금성출판사", ready: true },
+    { id: "dong-a", name: "동아출판", ready: true }
   ],
   grades: {
     "5": {

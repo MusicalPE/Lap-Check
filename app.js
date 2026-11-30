@@ -1,7 +1,7 @@
 /* 실험첵! Lab-Check! — 앱 본체 */
 (function () {
   "use strict";
-  var APP_VERSION = "1.3.2";
+  var APP_VERSION = "1.4.0";
   var ASSET = window.SCI_ASSETS || { logoH: "assets/logo-horizontal.png", logoS: "assets/logo-stacked.png" };
   var D = window.SCI_DATA;
   var $app = document.getElementById("app");
@@ -285,6 +285,7 @@
     var html = header('<button class="btn" id="setBtn">설정</button><button class="btn" id="outBtn">로그아웃</button>') +
       '<div class="wrap"><div class="row" style="justify-content:space-between;margin:6px 0 10px">' +
       '<div><span class="tag">' + esc(pubName(s.publisher)) + '</span> <span class="muted" style="font-size:14px">' + s.grade + "학년 · 조 " + s.groupCount + "개</span></div></div>" +
+      '<div class="muted" style="font-size:12px;margin:-4px 0 8px">단원 순서와 학기는 교과서마다 조금 다를 수 있어요. 쪽수는 실험을 눌러 우리 교과서에 맞게 넣어 주세요.</div>' +
       '<div class="tabs"><button data-sem="1" class="' + (s.sem === 1 ? "on" : "") + '">1학기</button><button data-sem="2" class="' + (s.sem === 2 ? "on" : "") + '">2학기</button></div>';
     units.forEach(function (u) {
       var list = D.experiments.filter(function (e) { return e.grade === s.grade && e.sem === s.sem && e.unit === u.unit; });
@@ -390,7 +391,7 @@
     var gopts = ""; for (var i = 2; i <= 10; i++) gopts += '<option value="' + i + '"' + (i === s.groupCount ? " selected" : "") + ">" + i + "개</option>";
     var bg = modal(
       '<div class="stack sec"><label class="field"><span>학교에서 쓰는 교과서</span><select id="sPub">' + opts + "</select></label>" +
-      '<label class="field"><span>학년</span><select id="sGrade"><option value="5" selected>5학년</option></select></label>' +
+      '<label class="field"><span>학년</span><select id="sGrade">' + [3, 4, 5, 6].map(function (g) { return '<option value="' + g + '"' + (g === s.grade ? " selected" : "") + ">" + g + "학년</option>"; }).join("") + '</select></label>' +
       '<label class="field"><span>우리 반 조 수</span><select id="sGroup">' + gopts + "</select></label>" +
       '<label class="field"><span>예측 방식 기본값</span><select id="sPred"><option value="choice"' + (s.predictMode !== "text" ? " selected" : "") + '>보기에서 고르기</option><option value="text"' + (s.predictMode === "text" ? " selected" : "") + '>글로 적기</option></select>' +
       '<span class="muted" style="font-size:12px">수업을 시작할 때 반마다 다시 고를 수 있어요.</span></label></div>' +
